@@ -1,0 +1,165 @@
+{
+  "backbone": "dinov2_s",
+  "timm_name": "vit_small_patch14_dinov2.lvd142m",
+  "img_size": 224,
+  "class_names": [
+    "Apple___Apple_scab",
+    "Apple___Cedar_apple_rust",
+    "Apple___healthy",
+    "Blueberry___healthy",
+    "Cherry___healthy",
+    "Corn___Cercospora_leaf_spot",
+    "Corn___Common_rust",
+    "Corn___Northern_Leaf_Blight",
+    "Grape___Black_rot",
+    "Grape___healthy",
+    "Peach___healthy",
+    "Pepper___Bacterial_spot",
+    "Pepper___healthy",
+    "Potato___Early_blight",
+    "Potato___Late_blight",
+    "Potato___healthy",
+    "Raspberry___healthy",
+    "Soybean___healthy",
+    "Squash___Powdery_mildew",
+    "Strawberry___healthy",
+    "Tomato___Bacterial_spot",
+    "Tomato___Early_blight",
+    "Tomato___Late_blight",
+    "Tomato___Leaf_Mold",
+    "Tomato___Septoria_leaf_spot",
+    "Tomato___Spider_mites",
+    "Tomato___Yellow_Leaf_Curl_Virus",
+    "Tomato___Mosaic_virus",
+    "Tomato___healthy"
+  ],
+  "weight_decay": 0.05,
+  "temperature": 0.7421459013359971,
+  "knn_k": 10,
+  "combine": [
+    "maha",
+    "msp"
+  ],
+  "combine_name": "maha+msp",
+  "threshold": 0.9745640344146986,
+  "id_accept": 0.95,
+  "training_views": [
+    "clean",
+    "aug",
+    "bgswap"
+  ],
+  "ood_val_selection": {
+    "knn": {
+      "pooled": {
+        "auroc": 0.7619621749408984,
+        "aupr": 0.6829302396657413,
+        "fpr95": 0.8985562310030395,
+        "n_pos": 900,
+        "n_neg": 2632
+      },
+      "per_source_auroc": {
+        "Apple___Black_rot": 0.8012898936170213,
+        "Grape___Esca": 0.22472074468085107,
+        "Strawberry___Leaf_scorch": 0.9028609422492402,
+        "dtd": 0.9999721377912867
+      },
+      "macro_auroc": 0.7322109295845998
+    },
+    "maha": {
+      "pooled": {
+        "auroc": 0.7858299560959134,
+        "aupr": 0.6638494068871781,
+        "fpr95": 0.6854103343465046,
+        "n_pos": 900,
+        "n_neg": 2632
+      },
+      "per_source_auroc": {
+        "Apple___Black_rot": 0.710417933130699,
+        "Grape___Esca": 0.46099544072948334,
+        "Strawberry___Leaf_scorch": 0.8648974164133738,
+        "dtd": 0.9999493414387031
+      },
+      "macro_auroc": 0.7590650329280648
+    },
+    "msp": {
+      "pooled": {
+        "auroc": 0.7860484211415063,
+        "aupr": 0.6207242027999587,
+        "fpr95": 0.7724164133738601,
+        "n_pos": 900,
+        "n_neg": 2632
+      },
+      "per_source_auroc": {
+        "Apple___Black_rot": 0.9306136018237081,
+        "Grape___Esca": 0.3595963145896656,
+        "Strawberry___Leaf_scorch": 0.9007741261398176,
+        "dtd": 0.8974892350557244
+      },
+      "macro_auroc": 0.772118319402229
+    },
+    "energy": {
+      "pooled": {
+        "auroc": 0.722167764268828,
+        "aupr": 0.4471106763818855,
+        "fpr95": 0.746580547112462,
+        "n_pos": 900,
+        "n_neg": 2632
+      },
+      "per_source_auroc": {
+        "Apple___Black_rot": 0.897933130699088,
+        "Grape___Esca": 0.36737462006079025,
+        "Strawberry___Leaf_scorch": 0.8896618541033433,
+        "dtd": 0.7298568895643365
+      },
+      "macro_auroc": 0.7212066236068895
+    },
+    "knn+msp": {
+      "pooled": {
+        "auroc": 0.7893431273218507,
+        "aupr": 0.7303081867695562,
+        "fpr95": 0.881079027355623,
+        "n_pos": 900,
+        "n_neg": 2632
+      },
+      "per_source_auroc": {
+        "Apple___Black_rot": 0.8974601063829787,
+        "Grape___Esca": 0.2410448328267477,
+        "Strawberry___Leaf_scorch": 0.9136018237082068,
+        "dtd": 0.9999582066869301
+      },
+      "macro_auroc": 0.7630162424012158
+    },
+    "maha+msp": {
+      "pooled": {
+        "auroc": 0.8009278959810875,
+        "aupr": 0.7274859688682133,
+        "fpr95": 0.8411854103343465,
+        "n_pos": 900,
+        "n_neg": 2632
+      },
+      "per_source_auroc": {
+        "Apple___Black_rot": 0.8881648936170212,
+        "Grape___Esca": 0.3212727963525836,
+        "Strawberry___Leaf_scorch": 0.894846124620061,
+        "dtd": 0.999927811550152
+      },
+      "macro_auroc": 0.7760529065349544
+    },
+    "knn+maha": {
+      "pooled": {
+        "auroc": 0.7842802262749071,
+        "aupr": 0.6764496875241283,
+        "fpr95": 0.7556990881458967,
+        "n_pos": 900,
+        "n_neg": 2632
+      },
+      "per_source_auroc": {
+        "Apple___Black_rot": 0.7573537234042552,
+        "Grape___Esca": 0.38816679331306997,
+        "Strawberry___Leaf_scorch": 0.883786094224924,
+        "dtd": 0.999969604863222
+      },
+      "macro_auroc": 0.7573190539513678
+    }
+  }
+}

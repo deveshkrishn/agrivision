@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AgriVision — the crop doctor that knows when to say “I don’t know”</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26C6 13 14 6 27 5c-1 13-8 21-21 21z' fill='%23b6e36b'/%3E%3C/svg%3E" />
+<style>
+/* ============================================================ theme */
+:root {
+  --bg: #0b1510; --bg2: #0e1a14; --card: rgba(255,255,255,.035); --card2: rgba(255,255,255,.06);
+  --line: rgba(239,234,219,.10); --line2: rgba(239,234,219,.18);
+  --ink: #efeadb; --ink2: #a9b5a6; --ink3: #75816f;
+  --lime: #b6e36b; --lime-d: #8fc24a; --amber: #f2b14a; --amber-bg: rgba(242,177,74,.10);
+  --s1: #00a888; --s2: #e76624;          /* chart series: validated (dark, surface #0e1a14) */
+  --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --r: 18px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body::before { /* soft field glow */
+  content: ""; position: fixed; inset: -20vh -10vw auto; height: 90vh; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 60% at 20% 20%, rgba(182,227,107,.10), transparent 70%),
+              radial-gradient(50% 50% at 85% 10%, rgba(0,168,136,.10), transparent 70%);
+}
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; margin: 0; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.eyebrow { font: 600 12px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--lime); }
+.muted { color: var(--ink2); }
+.tiny { font-size: 13px; color: var(--ink3); }
+section { padding: 110px 0 40px; scroll-margin-top: 60px; }
+.sec-head { max-width: 720px; margin-bottom: 44px; }
+.sec-head h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; margin: 14px 0 14px; }
+.sec-head p { color: var(--ink2); margin: 0; font-size: 17px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); backdrop-filter: blur(6px); }
+
+/* ============================================================ nav */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .3s, border-color .3s; border-bottom: 1px solid transparent; }
+nav.solid { background: rgba(11,21,16,.82); backdrop-filter: blur(14px); border-color: var(--line); }
+nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; font: 600 19px var(--serif); text-decoration: none; }
+.logo svg { width: 26px; height: 26px; }
+nav .links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
+nav .links a { text-decoration: none; color: var(--ink2); transition: color .2s; }
+nav .links a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; text-decoration: none;
+  font: 600 15px var(--sans); padding: 13px 22px; border-radius: 999px; transition: transform .2s, box-shadow .2s, background .2s; }
+.btn-primary { background: var(--lime); color: #12210f; box-shadow: 0 8px 30px -8px rgba(182,227,107,.55); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px -10px rgba(182,227,107,.7); }
+.btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line2); }
+.btn-ghost:hover { background: var(--card2); }
+nav .btn { padding: 9px 16px; font-size: 14px; }
+@media (max-width: 860px) { nav .links { display: none; } nav .btn { margin-left: auto; } }
+
+/* ============================================================ hero */
+.hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 110px 0 70px; overflow: hidden; }
+.leaves { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.leaf { position: absolute; top: -10%; opacity: .0; animation: fall linear infinite; }
+.leaf svg { display: block; animation: sway ease-in-out infinite alternate; }
+@keyframes fall { 0% { transform: translateY(0); opacity: 0 } 10% { opacity: var(--o) } 90% { opacity: var(--o) } 100% { transform: translateY(120vh); opacity: 0 } }
+@keyframes sway { from { transform: rotate(-35deg) translateX(-30px) } to { transform: rotate(35deg) translateX(30px) } }
+.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+@media (max-width: 960px) { .hero .wrap { grid-template-columns: 1fr; } }
+.hero h1 { font-size: clamp(42px, 6.2vw, 78px); line-height: 1.02; margin: 18px 0 22px; }
+.hero h1 em { font-style: italic; color: var(--lime); }
+.hero .lead { font-size: 19px; color: var(--ink2); max-width: 560px; margin: 0 0 32px; }
+.hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; border: 1px solid var(--line2); font-size: 13px; color: var(--ink2); background: var(--card); }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 0 rgba(182,227,107,.6); animation: ping 2s infinite; margin-left: 6px; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(182,227,107,.55) } 70% { box-shadow: 0 0 0 10px rgba(182,227,107,0) } 100% { box-shadow: 0 0 0 0 rgba(182,227,107,0) } }
+
+.hero-demo { position: relative; aspect-ratio: 1; max-width: 440px; justify-self: center; width: 100%; }
+.orbit { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed var(--line2); animation: spin 60s linear infinite; }
+.orbit.o2 { inset: 12%; animation-duration: 40s; animation-direction: reverse; border-style: solid; border-color: var(--line); }
+@keyframes spin { to { transform: rotate(360deg) } }
+.hero-leaf { position: absolute; inset: 22%; border-radius: 50%; overflow: hidden; border: 1px solid var(--line2);
+  background: radial-gradient(circle at 30% 30%, #1d3a24, #0e1a14); box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), inset 0 0 60px rgba(182,227,107,.08); }
+.hero-leaf img { width: 100%; height: 100%; object-fit: cover; opacity: .92; }
+.hero-leaf .beam { position: absolute; left: 0; right: 0; height: 30%; top: -30%;
+  background: linear-gradient(180deg, transparent, rgba(182,227,107,.35) 85%, rgba(182,227,107,.9)); animation: beam 3.2s ease-in-out infinite; mix-blend-mode: screen; }
+@keyframes beam { 0% { top: -30% } 60%, 100% { top: 100% } }
+.tag { position: absolute; padding: 10px 14px; border-radius: 14px; font-size: 13px; background: rgba(14,26,20,.85); border: 1px solid var(--line2);
+  backdrop-filter: blur(8px); box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); animation: bob 5s ease-in-out infinite; white-space: nowrap; }
+.tag b { display: block; font: 600 15px var(--serif); color: var(--ink); }
+.tag.t1 { top: 8%; right: -2%; } .tag.t2 { bottom: 10%; left: -4%; animation-delay: -2.5s; }
+.tag.t2 b { color: var(--amber); }
+@keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 56px; }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+.stat { padding: 18px 18px 16px; }
+.stat .num { font: 600 34px/1 var(--serif); color: var(--ink); }
+.stat .lbl { font-size: 13px; color: var(--ink2); margin-top: 8px; line-height: 1.35; }
+
+/* ============================================================ analyser */
+.analyser { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .analyser { grid-template-columns: 1fr; } }
+.drop { position: relative; min-height: 400px; border-radius: var(--r); border: 1.5px dashed var(--line2); cursor: pointer; overflow: hidden;
+  display: grid; place-items: center; text-align: center; transition: border-color .25s, background .25s; background: var(--card); }
+.drop:hover, .drop.over { border-color: var(--lime); background: rgba(182,227,107,.05); }
+.drop .empty svg { width: 54px; height: 54px; color: var(--lime); margin-bottom: 14px; animation: bob 4s ease-in-out infinite; }
+.drop .empty h3 { font-size: 22px; margin-bottom: 6px; }
+.drop img.preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0a120d; }
+.scan { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.scan.on { opacity: 1; }
+.scan .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(182,227,107,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(182,227,107,.10) 1px, transparent 1px); background-size: 28px 28px; }
+.scan .line { position: absolute; left: 0; right: 0; height: 3px; background: var(--lime); box-shadow: 0 0 24px 6px rgba(182,227,107,.55); animation: scanline 1.3s ease-in-out infinite alternate; }
+@keyframes scanline { from { top: 4% } to { top: 96% } }
+.scan .corner { position: absolute; width: 26px; height: 26px; border: 3px solid var(--lime); }
+.scan .c1 { top: 14px; left: 14px; border-right: 0; border-bottom: 0; } .scan .c2 { top: 14px; right: 14px; border-left: 0; border-bottom: 0; }
+.scan .c3 { bottom: 14px; left: 14px; border-right: 0; border-top: 0; } .scan .c4 { bottom: 14px; right: 14px; border-left: 0; border-top: 0; }
+.samples { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 14px; }
+@media (max-width: 600px) { .samples { grid-template-columns: repeat(3, 1fr); } }
+.sample { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 5px; cursor: pointer; color: var(--ink2); text-align: left;
+  font: 11.5px/1.25 var(--sans); transition: transform .2s, border-color .2s; }
+.sample:hover { transform: translateY(-3px); border-color: var(--lime); color: var(--ink); }
+.sample img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 5px; }
+.sample span { display: block; padding: 0 2px 2px; }
+
+.result { padding: 28px; min-height: 400px; display: flex; flex-direction: column; }
+.result .idle { margin: auto; text-align: center; color: var(--ink2); max-width: 320px; }
+.result .idle svg { width: 60px; height: 60px; color: var(--ink3); margin-bottom: 10px; }
+.steps { list-style: none; padding: 0; margin: auto 0; display: grid; gap: 16px; }
+.steps li { display: flex; align-items: center; gap: 14px; color: var(--ink3); transition: color .3s; }
+.steps li .ic { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line2); display: grid; place-items: center; flex: none; transition: all .3s; }
+.steps li.active { color: var(--ink); } .steps li.active .ic { border-color: var(--lime); border-top-color: transparent; animation: spin .8s linear infinite; }
+.steps li.done { color: var(--ink2); } .steps li.done .ic { border-color: var(--lime); background: var(--lime); color: #12210f; }
+.steps li.done .ic::after { content: "✓"; font-weight: 700; font-size: 14px; }
+
+.verdict { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.v-head { display: flex; gap: 22px; align-items: center; }
+.ring { position: relative; width: 116px; height: 116px; flex: none; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .track { stroke: rgba(255,255,255,.07); }
+.ring .val { stroke: var(--lime); stroke-linecap: round; transition: stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1); }
+.ring .txt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .txt b { font: 600 28px/1 var(--serif); } .ring .txt span { font-size: 11px; color: var(--ink2); letter-spacing: .06em; text-transform: uppercase; margin-top: 4px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 4px 11px; border-radius: 999px; }
+.badge.ok { background: rgba(182,227,107,.12); color: var(--lime); }
+.badge.crop { background: var(--card2); color: var(--ink2); font-weight: 500; padding: 4px 10px; line-height: 1.3; }
+.v-title { font-size: 34px; line-height: 1.08; margin: 10px 0 8px; }
+.bars { margin-top: 26px; display: grid; gap: 12px; }
+.bar-row { display: grid; grid-template-columns: 1fr 52px; gap: 6px 12px; font-size: 14px; }
+.bar-row .name { color: var(--ink2); } .bar-row .pct { text-align: right; font-variant-numeric: tabular-nums; }
+.bar-row .track { grid-column: 1 / -1; height: 8px; background: rgba(255,255,255,.06); border-radius: 99px; overflow: hidden; }
+.bar-row .fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--lime-d), var(--lime)); transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+.bar-row.dim .fill { background: rgba(239,234,219,.25); }
+.check { margin-top: auto; padding-top: 22px; display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--ink2); }
+.check svg { color: var(--lime); flex: none; }
+
+.withheld .shield { width: 116px; height: 116px; flex: none; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: var(--amber-bg); color: var(--amber); }
+.withheld .shield::before, .withheld .shield::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--amber); opacity: 0; animation: ripple 2.4s ease-out infinite; }
+.withheld .shield::after { animation-delay: 1.2s; }
+@keyframes ripple { from { transform: scale(.7); opacity: .7 } to { transform: scale(1.35); opacity: 0 } }
+.withheld .shield svg { width: 50px; height: 50px; }
+.badge.warn { background: var(--amber-bg); color: var(--amber); }
+.withheld .v-title { color: var(--amber); }
+.why { margin-top: 18px; padding: 16px 18px; border-radius: 14px; background: var(--amber-bg); border: 1px solid rgba(242,177,74,.25); color: #f3dcb2; font-size: 15px; }
+details.guess { margin-top: 18px; color: var(--ink2); font-size: 14px; }
+details.guess summary { cursor: pointer; color: var(--ink3); }
+details.guess summary:hover { color: var(--ink2); }
+.err { margin: auto; text-align: center; color: var(--amber); }
+
+/* ============================================================ knows */
+.legend-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; font-size: 13px; color: var(--ink2); }
+.crops { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.crop { padding: 18px; transition: transform .3s, border-color .3s; }
+.crop:hover { transform: translateY(-4px); border-color: var(--line2); }
+.crop h3 { display: flex; align-items: center; gap: 10px; font-size: 21px; margin-bottom: 12px; }
+.crop h3 .emo { font-size: 26px; filter: saturate(.9); }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line2); color: var(--ink); }
+.chip.h { border-color: rgba(182,227,107,.35); color: var(--lime); background: rgba(182,227,107,.06); }
+.chip.d { border-color: rgba(231,102,36,.35); color: #f4a27a; background: rgba(231,102,36,.07); }
+.else { margin-top: 18px; padding: 22px 24px; display: flex; gap: 18px; align-items: center; border-color: rgba(242,177,74,.25); background: linear-gradient(90deg, var(--amber-bg), transparent); }
+.else svg { color: var(--amber); flex: none; }
+
+/* ============================================================ how */
+.pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; position: relative; margin-bottom: 30px; }
+@media (max-width: 900px) { .pipe { grid-template-columns: 1fr; gap: 14px; } .pipe .conn { display: none; } }
+.node { position: relative; padding: 22px 18px; text-align: center; margin: 0 10px; }
+.node .n { width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 16px; display: grid; place-items: center; background: var(--card2); border: 1px solid var(--line2); color: var(--lime); }
+.node h3 { font-size: 18px; margin-bottom: 6px; } .node p { margin: 0; font-size: 13.5px; color: var(--ink2); }
+.conn { position: absolute; top: 49px; height: 2px; left: 10%; right: 10%; z-index: -1;
+  background-image: linear-gradient(90deg, var(--lime) 50%, transparent 50%); background-size: 14px 2px; opacity: .45; animation: flow 1s linear infinite; }
+@keyframes flow { to { background-position: 14px 0 } }
+.pulse-dot { position: absolute; top: 44px; width: 12px; height: 12px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 18px 4px rgba(182,227,107,.6); animation: travel 4s cubic-bezier(.6,0,.4,1) infinite; z-index: 0; }
+@keyframes travel { 0% { left: 9%; opacity: 0 } 8% { opacity: 1 } 92% { opacity: 1 } 100% { left: 89%; opacity: 0 } }
+.detectors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .detectors { grid-template-columns: 1fr; } }
+.det { padding: 24px; }
+.det .q { font: 600 22px/1.2 var(--serif); margin: 10px 0 10px; }
+.det p { color: var(--ink2); margin: 0 0 12px; font-size: 15px; }
+.det code { font-size: 13px; background: var(--card2); padding: 2px 7px; border-radius: 6px; color: var(--ink); }
+.rule { margin-top: 14px; padding: 20px 24px; font-size: 16px; text-align: center; }
+.rule b { color: var(--lime); }
+
+/* ============================================================ results */
+.axes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+@media (max-width: 960px) { .axes { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .axes { grid-template-columns: 1fr; } }
+.axis { padding: 22px; }
+.axis .k { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); }
+.axis .big { font: 600 40px/1 var(--serif); margin: 14px 0 6px; }
+.axis .sub { font-size: 13.5px; color: var(--ink2); }
+.axis .vs { display: flex; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink2); }
+.axis .vs b { display: block; color: var(--ink); font: 600 18px var(--serif); }
+.panel { padding: 26px; margin-bottom: 18px; }
+.panel h3 { font-size: 24px; margin-bottom: 6px; }
+.panel .desc { color: var(--ink2); margin: 0 0 18px; font-size: 15px; max-width: 760px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink2); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 7px; }
+.legend i.dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--ink3) 0 4px, transparent 4px 8px); }
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg.chart text { fill: var(--ink3); font: 11.5px var(--sans); }
+svg.chart .grid line { stroke: rgba(239,234,219,.07); }
+svg.chart .lbl { fill: var(--ink2); font-size: 12px; }
+.tip { position: fixed; z-index: 80; pointer-events: none; padding: 10px 12px; border-radius: 10px; background: #13241b; border: 1px solid var(--line2);
+  font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.5); opacity: 0; transition: opacity .15s; min-width: 150px; }
+.tip .t { color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; color: var(--ink2); }
+.tip .r b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+.slider-wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 26px; align-items: center; }
+@media (max-width: 900px) { .slider-wrap { grid-template-columns: 1fr; } }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); outline: none; margin: 10px 0 4px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--lime); cursor: grab; box-shadow: 0 0 0 6px rgba(182,227,107,.18); }
+input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--lime); cursor: grab; box-shadow: 0 0 0 6px rgba(182,227,107,.18); }
+.read { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.read .cell { padding: 14px; border-radius: 14px; background: var(--card2); }
+.read .cell b { display: block; font: 600 26px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+.read .cell span { font-size: 12.5px; color: var(--ink2); }
+.read .cell .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.slider-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); }
+.slider-label b { color: var(--lime); font-size: 15px; }
+.preset { font-size: 12px; color: var(--ink3); margin-top: 6px; }
+
+/* ============================================================ limits */
+.limits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 900px) { .limits { grid-template-columns: 1fr; } }
+.limit { padding: 24px; }
+.limit .ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--amber-bg); color: var(--amber); margin-bottom: 14px; }
+.limit h3 { font-size: 20px; margin-bottom: 8px; } .limit p { color: var(--ink2); margin: 0; font-size: 15px; }
+
+footer { margin-top: 90px; padding: 34px 0 50px; border-top: 1px solid var(--line); color: var(--ink3); font-size: 13.5px; }
+footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+
+/* reveal on scroll */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; } .leaves { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ nav -->
+<nav id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26C6 13 14 6 27 5c-1 13-8 21-21 21z" fill="#b6e36b"/><path d="M7 25C12 18 17 13 24 8" stroke="#0b1510" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      AgriVision
+    </a>
+    <div class="links">
+      <a href="#analyse">Try it</a><a href="#knows">What it knows</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#limits">Limits</a>
+    </div>
+    <a class="btn btn-primary" href="#analyse">Analyse a leaf</a>
+  </div>
+</nav>
+
+<!-- ============================================================ hero -->
+<header class="hero" id="top">
+  <div class="leaves" id="leaves" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <span class="pill"><span class="dot"></span>Running locally · 29 crop conditions · 13 crops</span>
+      <h1>The crop doctor that knows when to say <em>“I don’t know.”</em></h1>
+      <p class="lead">Photograph a leaf. AgriVision names the crop and its condition — and when the photo is unlike anything it has learned, it <b style="color:var(--ink)">withholds its answer</b> instead of guessing.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#analyse">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 12h10"/></svg>
+          Analyse a leaf
+        </a>
+        <a class="btn btn-ghost" href="#results">See the evaluation</a>
+      </div>
+    </div>
+    <div class="hero-demo" aria-hidden="true">
+      <div class="orbit"></div><div class="orbit o2"></div>
+      <div class="hero-leaf"><img src="/samples/1_familiar_tomato_bacterial_spot.jpg" alt=""><div class="beam"></div></div>
+      <div class="tag t1"><span class="muted">Diagnosis</span><b>Tomato · Bacterial spot</b></div>
+      <div class="tag t2"><span class="muted">Unfamiliar photo</span><b>Prediction withheld</b></div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="stats" id="stats">
+    <div class="card stat reveal"><div class="num" data-count="familiar_accuracy" data-fmt="pct1">–</div><div class="lbl">accuracy on new photos of the 29 conditions it knows</div></div>
+    <div class="card stat reveal"><div class="num" data-count="non_plant_withheld" data-fmt="pct0">–</div><div class="lbl">of non-plant &amp; empty-frame photos refused</div></div>
+    <div class="card stat reveal"><div class="num" data-count="farm_errors_withheld" data-fmt="pct0">–</div><div class="lbl">of its would-be mistakes on real farm photos held back</div></div>
+    <div class="card stat reveal"><div class="num" data-count="ece_lab" data-fmt="dec3">–</div><div class="lbl">calibration error — when it says 90%, it’s right ~90% of the time</div></div>
+  </div>
+</div>
+
+<!-- ============================================================ analyser -->
+<section id="analyse">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Live demo</span>
+      <h2>Show it a leaf.</h2>
+      <p>Drop a photo, paste one, or use your phone camera. Then try something it has never seen — a different crop, a houseplant, your hand — and watch it decline.</p>
+    </div>
+    <div class="analyser reveal">
+      <div>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a leaf photo">
+          <div class="empty" id="empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <h3>Drop a leaf photo</h3>
+            <div class="muted" style="font-size:14px">or click to browse · paste with Ctrl+V · camera on phones</div>
+          </div>
+          <div class="scan" id="scan"><div class="grid"></div><div class="line"></div><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div></div>
+        </div>
+        <input id="file" type="file" accept="image/*" hidden />
+        <div class="samples" id="samples"></div>
+      </div>
+      <div class="card result" id="result" aria-live="polite">
+        <div class="idle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 10 5 19 4c-.5 9-5.5 15-14 15z"/><path d="M5 19c3-4 6-7 10-10"/></svg>
+          <p>Your diagnosis will appear here — or an honest “I don’t know”.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ knows -->
+<section id="knows">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Its knowledge</span>
+      <h2>29 conditions it can recognise.</h2>
+      <p>Trained on <b style="color:var(--ink)" id="ntrain">10,533</b> labelled leaf photos — about 360 per condition. It recognises <i>new</i> photos of these, not just the ones it studied.</p>
+    </div>
+    <div class="legend-chips reveal"><span class="chip h">healthy</span><span class="chip d">disease</span></div>
+    <div class="crops" id="crops"></div>
+    <div class="card else reveal">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M12 8v5M12 16.5v.01"/></svg>
+      <div><b style="font:600 19px var(--serif)">Anything else → “Prediction withheld.”</b><div class="muted" style="font-size:15px">Rice, mango, a grape disease it never studied, a photo of your desk. A normal classifier would force one of its 29 answers. This one refuses.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ how -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>Five steps from photo to verdict.</h2>
+      <p>A frozen vision backbone does the seeing. Everything after it is classical, analysable machine learning — convex training, closed-form distances, sorted-score thresholds.</p>
+    </div>
+    <div class="pipe reveal">
+      <div class="conn"></div><div class="pulse-dot"></div>
+      <div class="card node"><div class="n"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg></div><h3>Photo</h3><p>Resized to 224×224 pixels</p></div>
+      <div class="card node"><div class="n"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h4M4 12h4M4 18h4M16 6h4M16 12h4M16 18h4M8 6l8 6M8 12l8-6M8 12l8 6M8 18l8-6"/></svg></div><h3>DINOv2</h3><p>Frozen transformer → 384 numbers describing the leaf</p></div>
+      <div class="card node"><div class="n"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Classifier</h3><p>Linear softmax over 29 conditions (convex)</p></div>
+      <div class="card node"><div class="n"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></div><h3>Calibrate</h3><p>Temperature scaling makes confidence honest</p></div>
+      <div class="card node"><div class="n"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Familiar?</h3><p>Two detectors decide: answer, or withhold</p></div>
+    </div>
+    <div class="detectors">
+      <div class="card det reveal"><span class="eyebrow">Detector 1 · distance</span><div class="q">“Is this photo unlike anything I studied?”</div><p>Measures how far the photo’s 384-number fingerprint sits from every condition’s centre, accounting for natural variation (<code>Mahalanobis distance</code>).</p><p class="tiny">Catches: non-plants, empty frames, new crops, very different photo conditions.</p></div>
+      <div class="card det reveal"><span class="eyebrow">Detector 2 · confidence</span><div class="q">“Am I torn between conditions?”</div><p>Uses the calibrated probability of the top answer (<code>max softmax probability</code>). Low confidence means the evidence is ambiguous.</p><p class="tiny">Catches: unseen diseases that resemble known ones, borderline photos.</p></div>
+    </div>
+    <div class="card rule reveal">Both scores are ranked against familiar photos. If <b>either</b> is extreme, it withholds — tuned so <b id="acceptTxt">95%</b> of normal photos still get an answer.</div>
+  </div>
+</section>
+
+<!-- ============================================================ results -->
+<section id="results">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Evaluation</span>
+      <h2>Measured on four axes.</h2>
+      <p>Lab test: <span id="ntest">4,388</span> held-out PlantVillage photos. Unseen farms: <span id="nfarm">8,339</span> real field leaves from PlantDoc — never used for training or tuning.</p>
+    </div>
+    <div class="axes">
+      <div class="card axis reveal"><div class="k">1 · Accuracy</div><div class="big" data-count="familiar_accuracy" data-fmt="pct1">–</div><div class="sub">on familiar (lab) photos</div>
+        <div class="vs"><div><b data-count="familiar_answered_accuracy" data-fmt="pct1">–</b>on photos it answers</div></div></div>
+      <div class="card axis reveal"><div class="k">2 · Error detection</div><div class="big" data-count="error_auroc_lab" data-fmt="dec2">–</div><div class="sub">AUROC: do wrong answers get the lowest confidence?</div>
+        <div class="vs"><div><b data-count="error_auroc_farm" data-fmt="dec2">–</b>on farm photos</div><div><b data-count="farm_errors_withheld" data-fmt="pct0">–</b>farm errors withheld</div></div></div>
+      <div class="card axis reveal"><div class="k">3 · Calibration</div><div class="big" data-count="ece_lab" data-fmt="dec3">–</div><div class="sub">expected calibration error, lab (0 = perfect)</div>
+        <div class="vs"><div><b data-count="ece_farm" data-fmt="dec2">–</b>on farms (overconfident)</div><div><b data-count="ece_farm_recal" data-fmt="dec2">–</b>after farm re-calibration</div></div></div>
+      <div class="card axis reveal"><div class="k">4 · Unseen farms</div><div class="big" data-count="farm_accuracy" data-fmt="pct1">–</div><div class="sub">accuracy on real field photos (chance: 3.4%)</div>
+        <div class="vs"><div><b data-count="farm_crop_accuracy" data-fmt="pct0">–</b>crop identified</div><div><b>54%</b>with 20 farm photos / class</div></div></div>
+    </div>
+
+    <div class="card panel reveal">
+      <h3>The trade-off: how cautious should it be?</h3>
+      <p class="desc">Withholding is a dial. Slide it to see what happens: answering fewer familiar photos lets the model refuse more unseen diseases. Non-plant photos are refused at every setting.</p>
+      <div class="slider-wrap">
+        <div>
+          <div class="legend"><span><i style="background:var(--s1)"></i>Unseen diseases withheld (good)</span><span><i style="background:var(--s2)"></i>Familiar photos withheld (cost)</span></div>
+          <svg class="chart" id="tradeChart" viewBox="0 0 640 300" role="img" aria-label="Trade-off between withholding unseen diseases and withholding familiar photos"></svg>
+        </div>
+        <div>
+          <div class="slider-label"><span>Familiar photos answered</span><b id="accVal">95%</b></div>
+          <input type="range" id="acc" min="50" max="99" step="1" value="95" aria-label="Share of familiar photos answered" />
+          <div class="slider-label tiny"><span>cautious</span><span>answers more</span></div>
+          <div class="read" style="margin-top:18px">
+            <div class="cell"><b id="rUnseen">–</b><span><i class="sw" style="background:var(--s1)"></i>unseen diseases withheld</span></div>
+            <div class="cell"><b id="rFam">–</b><span><i class="sw" style="background:var(--s2)"></i>familiar photos withheld</span></div>
+            <div class="cell"><b id="rAcc">–</b><span>accuracy on answered familiar photos</span></div>
+            <div class="cell"><b id="rFar">–</b><span>non-plant photos withheld</span></div>
+          </div>
+          <div class="preset">The deployed model uses 95%: answer almost every normal photo, still refuse every non-plant.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="card panel reveal">
+        <h3>Is its confidence honest?</h3>
+        <p class="desc">Each dot groups photos by confidence. On the dashed line, confidence equals accuracy. Lab photos sit on it; farm photos fall far below — it is overconfident on farms.</p>
+        <div class="legend"><span><i class="dot" style="background:var(--s1)"></i>Lab photos</span><span><i class="dot" style="background:var(--s2)"></i>Farm photos</span><span><i class="dash"></i>Perfect calibration</span></div>
+        <svg class="chart" id="relChart" viewBox="0 0 460 340" role="img" aria-label="Reliability diagram for lab and farm photos"></svg>
+      </div>
+      <div class="card panel reveal">
+        <h3>Closing the lab → farm gap</h3>
+        <p class="desc">Lab photos show one leaf on a grey table; farms are cluttered. Teaching it with re-staged backgrounds — and a few real farm photos — moves farm accuracy steadily up.</p>
+        <svg class="chart" id="gapChart" viewBox="0 0 460 340" role="img" aria-label="Farm accuracy for each training approach"></svg>
+      </div>
+    </div>
+
+    <div class="card panel reveal">
+      <h3>Unseen-farm accuracy, condition by condition</h3>
+      <p class="desc">Zero-shot accuracy on real field photos. Distinctive conditions transfer well; look-alike lesions (and leaves photographed very differently) do not.</p>
+      <svg class="chart" id="classChart" viewBox="0 0 980 620" role="img" aria-label="Farm accuracy per condition"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ limits -->
+<section id="limits">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Honest limits</span>
+      <h2>Where it still struggles.</h2>
+    </div>
+    <div class="limits">
+      <div class="card limit reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 20V10l6-6 6 6v10"/></svg></div><h3>Lab vs farm</h3><p>97.5% on lab-style photos but 44.5% on real farm photos. It mostly withholds there rather than guessing — safe, but limited. A few hundred labelled farm photos are the biggest lever.</p></div>
+      <div class="card limit reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></div><h3>Look-alike diseases</h3><p>An unseen disease that resembles a known one (grape leaf blight vs black rot, tomato target spot vs early blight) is withheld only about half the time.</p></div>
+      <div class="card limit reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Confidence on farms</h3><p>Calibration learned in the lab doesn’t transfer: on farm photos it says 90% when it is right far less often. Re-calibrating on farm photos fixes most of it.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>AgriVision · frozen DINOv2 ViT-S/14 + calibrated linear head + Mahalanobis/confidence abstention</span>
+    <span>Data: PlantVillage (lab) · PlantDoc (farms) · full numbers in <code>ml/reports/REPORT.md</code></span>
+  </div>
+</footer>
+
+<div class="tip" id="tip"></div>
+
+<script>
+/* ============================================================ helpers */
+const $ = (s, el = document) => el.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt = {
+  pct0: v => Math.round(v * 100) + "%", pct1: v => (v * 100).toFixed(1) + "%",
+  dec2: v => v.toFixed(2), dec3: v => v.toFixed(3),
+  conf: v => v >= .995 ? "99+" : v < .005 ? "<1" : String(Math.round(v * 100)),
+};
+const pretty = l => { const [c, d] = l.split("___"); return [c.replace(/_/g, " "), (d || "").replace(/_/g, " ")]; };
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ============================================================ nav + reveal */
+addEventListener("scroll", () => $("#nav").classList.toggle("solid", scrollY > 20), { passive: true });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach(n => io.observe(n));
+
+/* ============================================================ falling leaves */
+(function leaves() {
+  if (reduce) return;
+  const box = $("#leaves"), cols = ["#b6e36b", "#8fc24a", "#5f8f3a", "#d9c27a"];
+  for (let i = 0; i < 16; i++) {
+    const d = document.createElement("div"); d.className = "leaf";
+    const size = 14 + Math.random() * 26, dur = 14 + Math.random() * 16;
+    d.style.left = Math.random() * 100 + "%"; d.style.setProperty("--o", (.15 + Math.random() * .35).toFixed(2));
+    d.style.animationDuration = dur + "s"; d.style.animationDelay = (-Math.random() * dur) + "s";
+    d.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 32 32" style="animation-duration:${3 + Math.random() * 3}s"><path d="M6 26C6 13 14 6 27 5c-1 13-8 21-21 21z" fill="${cols[i % 4]}"/></svg>`;
+    box.appendChild(d);
+  }
+})();
+
+/* ============================================================ count-up numbers */
+function countUp(node, target, f) {
+  if (reduce) { node.textContent = fmt[f](target); return; }
+  const t0 = performance.now(), dur = 1400;
+  const tick = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    node.textContent = fmt[f](target * e); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+function armCounters(H) {
+  const ob = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+    const n = e.target, v = H[n.dataset.count]; if (v != null) countUp(n, v, n.dataset.fmt); ob.unobserve(n); }), { threshold: .4 });
+  document.querySelectorAll("[data-count]").forEach(n => ob.observe(n));
+}
+
+/* ============================================================ tooltip */
+const tip = $("#tip");
+function showTip(ev, html) { tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.min(ev.clientX + 16, innerWidth - tip.offsetWidth - 10), y = Math.min(ev.clientY + 16, innerHeight - tip.offsetHeight - 10);
+  tip.style.left = x + "px"; tip.style.top = y + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+
+/* ============================================================ analyser */
+const SAMPLES = [
+  ["1_familiar_tomato_bacterial_spot.jpg", "Known: tomato"],
+  ["2_familiar_corn_common_rust.jpg", "Known: corn"],
+  ["3_farm_answered.jpg", "Farm photo"],
+  ["3b_farm_withheld.jpg", "Tricky farm photo"],
+  ["4_unseen_disease.jpg", "Unseen disease"],
+  ["5_not_a_plant.jpg", "Not a plant"],
+];
+for (const [f, label] of SAMPLES) {
+  const b = document.createElement("button"); b.className = "sample"; b.type = "button";
+  b.innerHTML = `<img src="/samples/${f}" alt="" loading="lazy"><span>${label}</span>`;
+  b.onclick = async () => run(await (await fetch(`/samples/${f}`)).blob());
+  $("#samples").appendChild(b);
+}
+const drop = $("#drop"), file = $("#file");
+drop.onclick = () => file.click();
+drop.onkeydown = e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), file.click());
+file.onchange = e => e.target.files[0] && run(e.target.files[0]);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && run(e.dataTransfer.files[0]); };
+addEventListener("paste", e => { const f = [...e.clipboardData.files][0]; f && run(f); });
+
+const STEPS = ["Reading the image", "Extracting DINOv2 features", "Classifying 29 conditions", "Checking familiarity"];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let runId = 0;
+async function run(blob) {
+  const id = ++runId;
+  $("#empty").style.display = "none";
+  drop.querySelector("img.preview")?.remove();
+  const img = document.createElement("img"); img.className = "preview"; img.src = URL.createObjectURL(blob); img.alt = "Uploaded photo";
+  drop.insertBefore(img, $("#scan"));
+  $("#scan").classList.add("on");
+  const R = $("#result");
+  R.innerHTML = `<ul class="steps">${STEPS.map(s => `<li><span class="ic"></span>${s}</li>`).join("")}</ul>`;
+  const lis = [...R.querySelectorAll("li")];
+  const fd = new FormData(); fd.append("file", blob, "image.jpg");
+  const req = fetch("/predict", { method: "POST", body: fd }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.detail || "Request failed"); return j; });
+  // step animation runs alongside the real request (it never delays the answer by more than ~1s)
+  for (let i = 0; i < lis.length; i++) {
+    lis[i].classList.add("active"); await sleep(reduce ? 0 : 230);
+    lis[i].classList.replace("active", "done");
+  }
+  let p;
+  try { p = await req; } catch (e) {
+    if (id !== runId) return;
+    $("#scan").classList.remove("on");
+    R.innerHTML = `<div class="err"><b>Couldn’t analyse that image.</b><br><span class="muted">${e.message}</span></div>`; return;
+  }
+  if (id !== runId) return;
+  $("#scan").classList.remove("on");
+  p.decision === "abstain" ? renderWithheld(p) : renderPrediction(p);
+}
+
+function barsHTML(top, dim) {
+  return `<div class="bars">${top.map(t => { const [c, d] = pretty(t.label);
+    return `<div class="bar-row ${dim ? "dim" : ""}"><span class="name">${c} — ${d}</span><span class="pct">${fmt.conf(t.prob)}%</span>
+      <div class="track"><div class="fill" data-w="${(t.prob * 100).toFixed(1)}"></div></div></div>`; }).join("")}</div>`;
+}
+function animateBars(root) { requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"))); }
+
+function renderPrediction(p) {
+  const C = 2 * Math.PI * 50, R = $("#result");
+  R.innerHTML = `<div class="verdict">
+    <div class="v-head">
+      <div class="ring"><svg viewBox="0 0 116 116"><circle class="track" cx="58" cy="58" r="50"/><circle class="val" cx="58" cy="58" r="50" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+        <div class="txt"><b>${fmt.conf(p.confidence)}%</b><span>confidence</span></div></div>
+      <div><span class="badge ok">✓ Diagnosis</span> <span class="badge crop">${p.crop}</span>
+        <h3 class="v-title">${p.condition}</h3>
+        <div class="muted" style="font-size:14px">${p.healthy ? "No disease detected on this leaf." : "Disease detected — confirm with an agronomist before treating."}</div></div>
+    </div>
+    <div class="tiny" style="margin-top:24px">Top possibilities</div>
+    ${barsHTML(p.top_k)}
+    <div class="check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      Passed the familiarity check — this photo resembles what the model studied.</div>
+  </div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { R.querySelector(".val").style.strokeDashoffset = C * (1 - p.confidence); }));
+  animateBars(R);
+}
+
+function renderWithheld(p) {
+  const unf = p.abstain_reason === "unfamiliar", R = $("#result");
+  R.innerHTML = `<div class="verdict withheld">
+    <div class="v-head">
+      <div class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
+      <div><span class="badge warn">⚠ Withheld</span> <span class="badge crop">${unf ? "unfamiliar image" : "too uncertain"}</span>
+        <h3 class="v-title">I don’t know.</h3>
+        <div class="muted" style="font-size:14px">The model declined rather than guess.</div></div>
+    </div>
+    <div class="why">${unf
+      ? "This photo doesn’t resemble anything it studied — perhaps a different crop, a disease outside its 29, no leaf in frame, or very different lighting and background."
+      : "It looks like a familiar leaf, but the evidence is split between conditions, so any single answer would be unreliable."}
+      <div style="margin-top:8px;font-size:13.5px;opacity:.85">Try a close-up of one leaf filling the frame in even daylight — or ask an agronomist.</div></div>
+    <details class="guess"><summary>What it would have guessed (not shown to a farmer)</summary>${barsHTML(p.top_k, true)}</details>
+  </div>`;
+  R.querySelector("details").addEventListener("toggle", () => animateBars(R));
+}
+
+/* ============================================================ insights-driven sections */
+fetch("/insights.json").then(r => r.json()).then(D => {
+  const H = D.headline;
+  $("#ntrain").textContent = H.n_train.toLocaleString(); $("#ntest").textContent = H.n_test.toLocaleString(); $("#nfarm").textContent = H.n_farm.toLocaleString();
+  armCounters(H);
+  renderCrops(D.crops);
+  tradeoff(D); reliability(D.reliability); gap(D); perClass(D.per_class_farm);
+}).catch(() => {});
+
+const EMOJI = { Apple: "🍎", Blueberry: "🫐", Cherry: "🍒", Corn: "🌽", Grape: "🍇", Peach: "🍑", Pepper: "🫑", Potato: "🥔",
+  Raspberry: "🌿", Soybean: "🫘", Squash: "🎃", Strawberry: "🍓", Tomato: "🍅" };
+function renderCrops(crops) {
+  const box = $("#crops");
+  Object.entries(crops).forEach(([crop, conds], i) => {
+    const c = document.createElement("div"); c.className = "card crop reveal"; c.style.transitionDelay = (i % 4) * 60 + "ms";
+    c.innerHTML = `<h3><span class="emo">${EMOJI[crop] || "🌱"}</span>${crop}</h3><div class="chips">${conds.map(d =>
+      `<span class="chip ${d === "healthy" ? "h" : "d"}">${d}</span>`).join("")}</div>`;
+    box.appendChild(c); io.observe(c);
+  });
+}
+
+/* ---------- chart: trade-off (two lines + slider marker + crosshair) */
+function tradeoff(D) {
+  const T = D.tradeoff, svg = $("#tradeChart"), W = 640, Hh = 300, m = { l: 46, r: 16, t: 14, b: 40 };
+  const x = a => m.l + (a - .5) / (.99 - .5) * (W - m.l - m.r), y = v => m.t + (1 - v) * (Hh - m.t - m.b);
+  const g = el("g", { class: "grid" }, svg);
+  [0, .25, .5, .75, 1].forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, g); el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = Math.round(v * 100) + "%"; });
+  [.5, .6, .7, .8, .9, .99].forEach(a => el("text", { x: x(a), y: Hh - m.b + 20, "text-anchor": "middle" }, svg).textContent = Math.round(a * 100) + "%");
+  el("text", { x: (m.l + W - m.r) / 2, y: Hh - 4, "text-anchor": "middle", class: "lbl" }, svg).textContent = "familiar photos answered →";
+  const line = (key, col) => { const d = T.map((t, i) => (i ? "L" : "M") + x(t.accept) + " " + y(t[key])).join(" ");
+    const p = el("path", { d, fill: "none", stroke: col, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    if (!reduce) { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { p.style.transition = "stroke-dashoffset 1.6s ease"; p.style.strokeDashoffset = 0; o.disconnect(); } }), { threshold: .3 }).observe(svg); }
+    return p; };
+  line("unseen_disease_withheld", css("--s1")); line("familiar_withheld", css("--s2"));
+  // direct labels at the left end
+  el("text", { x: x(.5) + 6, y: y(T[0].unseen_disease_withheld) - 8, class: "lbl" }, svg).textContent = "unseen diseases withheld";
+  el("text", { x: x(.5) + 6, y: y(T[0].familiar_withheld) - 8, class: "lbl" }, svg).textContent = "familiar withheld";
+  const mark = el("line", { y1: m.t, y2: Hh - m.b, stroke: css("--lime"), "stroke-width": 1.5, "stroke-dasharray": "4 4" }, svg);
+  const d1 = el("circle", { r: 6, fill: css("--s1"), stroke: css("--bg2"), "stroke-width": 2 }, svg);
+  const d2 = el("circle", { r: 6, fill: css("--s2"), stroke: css("--bg2"), "stroke-width": 2 }, svg);
+  const slider = $("#acc");
+  const set = a => {
+    const t = T.reduce((b, c) => Math.abs(c.accept - a) < Math.abs(b.accept - a) ? c : b);
+    mark.setAttribute("x1", x(t.accept)); mark.setAttribute("x2", x(t.accept));
+    d1.setAttribute("cx", x(t.accept)); d1.setAttribute("cy", y(t.unseen_disease_withheld));
+    d2.setAttribute("cx", x(t.accept)); d2.setAttribute("cy", y(t.familiar_withheld));
+    $("#accVal").textContent = Math.round(t.accept * 100) + "%";
+    $("#rUnseen").textContent = fmt.pct0(t.unseen_disease_withheld); $("#rFam").textContent = fmt.pct1(t.familiar_withheld);
+    $("#rAcc").textContent = t.familiar_acc_answered == null ? "–" : fmt.pct1(t.familiar_acc_answered); $("#rFar").textContent = fmt.pct0(t.non_plant_withheld);
+    return t;
+  };
+  slider.oninput = () => set(slider.value / 100);
+  set(D.current_accept); $("#acceptTxt").textContent = Math.round(D.current_accept * 100) + "%";
+  // hover crosshair -> tooltip + moves the dial
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: Hh - m.t - m.b, fill: "transparent", style: "cursor:crosshair" }, svg);
+  hit.addEventListener("mousemove", ev => { const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
+    const a = Math.max(.5, Math.min(.99, .5 + (sx - m.l) / (W - m.l - m.r) * .49)); slider.value = Math.round(a * 100); const t = set(a);
+    showTip(ev, `<div class="t">${Math.round(t.accept * 100)}% of familiar photos answered</div>
+      <div class="r"><span><i style="background:var(--s1)"></i>unseen diseases withheld</span><b>${fmt.pct0(t.unseen_disease_withheld)}</b></div>
+      <div class="r"><span><i style="background:var(--s2)"></i>familiar withheld</span><b>${fmt.pct1(t.familiar_withheld)}</b></div>`); });
+  hit.addEventListener("mouseleave", hideTip);
+}
+
+/* ---------- chart: reliability (two series of dots + diagonal) */
+function reliability(Rel) {
+  const svg = $("#relChart"), W = 460, Hh = 340, m = { l: 62, r: 14, t: 12, b: 44 };
+  const x = v => m.l + v * (W - m.l - m.r), y = v => m.t + (1 - v) * (Hh - m.t - m.b);
+  const g = el("g", { class: "grid" }, svg);
+  [0, .25, .5, .75, 1].forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, g);
+    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = Math.round(v * 100) + "%";
+    el("text", { x: x(v), y: Hh - m.b + 18, "text-anchor": "middle" }, svg).textContent = Math.round(v * 100) + "%"; });
+  el("text", { x: (m.l + W - m.r) / 2, y: Hh - 6, "text-anchor": "middle", class: "lbl" }, svg).textContent = "model confidence →";
+  el("text", { x: 12, y: (m.t + Hh - m.b) / 2, "text-anchor": "middle", class: "lbl", transform: `rotate(-90 12 ${(m.t + Hh - m.b) / 2})` }, svg).textContent = "actual accuracy →";
+  el("line", { x1: x(0), y1: y(0), x2: x(1), y2: y(1), stroke: css("--ink3"), "stroke-dasharray": "5 5" }, svg);
+  [["lab", css("--s1"), "Lab photos"], ["farm", css("--s2"), "Farm photos"]].forEach(([k, col, name], si) => {
+    const pts = Rel[k].filter(b => b.n >= 15);
+    el("path", { d: pts.map((b, i) => (i ? "L" : "M") + x(b.conf) + " " + y(b.acc)).join(" "), fill: "none", stroke: col, "stroke-width": 2, opacity: .6 }, svg);
+    pts.forEach((b, i) => { const c = el("circle", { cx: x(b.conf), cy: y(b.acc), r: 0, fill: col, stroke: css("--bg2"), "stroke-width": 2, style: "cursor:pointer" }, svg);
+      setTimeout(() => { c.style.transition = "r .5s"; c.style.r = "7px"; }, reduce ? 0 : 300 + i * 60 + si * 200);
+      const big = el("circle", { cx: x(b.conf), cy: y(b.acc), r: 14, fill: "transparent", style: "cursor:pointer" }, svg);
+      big.addEventListener("mousemove", ev => showTip(ev, `<div class="t">${name}</div><div class="r"><span>confidence</span><b>${fmt.pct0(b.conf)}</b></div>
+        <div class="r"><span>actual accuracy</span><b>${fmt.pct0(b.acc)}</b></div><div class="r"><span>photos</span><b>${b.n.toLocaleString()}</b></div>`));
+      big.addEventListener("mouseleave", hideTip); });
+  });
+}
+
+/* ---------- chart: lab → farm gap (single measure: farm accuracy) */
+function gap(D) {
+  const rows = [...D.ablation.map(a => [a.name, a.farm, "no farm photos"]),
+    ["+ 20 labelled farm photos / class", D.adaptation["head with 20 shots per class"], "farm test split"],
+    ["+ all labelled farm photos", D.adaptation["head with all field labels"], "farm test split"]];
+  const svg = $("#gapChart"), W = 460, Hh = 340, m = { l: 10, r: 54, t: 6, b: 10 }, rowH = (Hh - m.t - m.b) / rows.length;
+  const x = v => m.l + v / .7 * (W - m.l - m.r);
+  rows.forEach(([name, v, note], i) => {
+    const y0 = m.t + i * rowH;
+    el("text", { x: m.l, y: y0 + 16, class: "lbl" }, svg).textContent = name;
+    el("rect", { x: m.l, y: y0 + 26, width: W - m.l - m.r, height: 14, rx: 4, fill: "rgba(255,255,255,.05)" }, svg);
+    const r = el("rect", { x: m.l, y: y0 + 26, width: 0, height: 14, rx: 4, fill: i < 3 ? css("--s1") : css("--lime-d"), style: "cursor:pointer" }, svg);
+    setTimeout(() => { r.style.transition = "width 1.2s cubic-bezier(.2,.8,.2,1)"; r.style.width = (x(v) - m.l) + "px"; }, reduce ? 0 : 200 + i * 150);
+    el("text", { x: W - m.r + 8, y: y0 + 38, fill: css("--ink"), style: "fill:var(--ink);font-weight:600;font-size:13px" }, svg).textContent = fmt.pct1(v);
+    r.addEventListener("mousemove", ev => showTip(ev, `<div class="t">${name}</div><div class="r"><span>farm accuracy</span><b>${fmt.pct1(v)}</b></div><div class="r"><span>evaluated on</span><b>${note}</b></div>`));
+    r.addEventListener("mouseleave", hideTip);
+  });
+}
+
+/* ---------- chart: per-class farm accuracy (single series, sorted) */
+function perClass(PC) {
+  const rows = Object.entries(PC).sort((a, b) => b[1] - a[1]), svg = $("#classChart");
+  const W = 980, cols = 2, per = Math.ceil(rows.length / cols), rowH = 20, colW = W / cols, Hh = per * rowH + 10;
+  svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+  rows.forEach(([name, v], i) => {
+    const col = Math.floor(i / per), r = i % per, x0 = col * colW, y0 = r * rowH + 4, lw = 230, bw = colW - lw - 70;
+    el("text", { x: x0 + lw - 10, y: y0 + 12, "text-anchor": "end", class: "lbl" }, svg).textContent = name;
+    el("rect", { x: x0 + lw, y: y0 + 2, width: bw, height: 12, rx: 4, fill: "rgba(255,255,255,.04)" }, svg);
+    const b = el("rect", { x: x0 + lw, y: y0 + 2, width: 0, height: 12, rx: 4, fill: css("--s1"), style: "cursor:pointer" }, svg);
+    const o = new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { setTimeout(() => { b.style.transition = "width 1s cubic-bezier(.2,.8,.2,1)"; b.style.width = Math.max(2, v * bw) + "px"; }, reduce ? 0 : i * 25); ob.disconnect(); } }), { threshold: .1 });
+    o.observe(svg);
+    el("text", { x: x0 + lw + bw + 8, y: y0 + 12, style: "fill:var(--ink);font-size:12px;font-weight:600" }, svg).textContent = fmt.pct0(v);
+    b.addEventListener("mousemove", ev => showTip(ev, `<div class="t">${name}</div><div class="r"><span>farm accuracy</span><b>${fmt.pct1(v)}</b></div>`));
+    b.addEventListener("mouseleave", hideTip);
+  });
+}
+</script>
+</body>
+</html>

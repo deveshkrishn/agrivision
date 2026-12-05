@@ -1,0 +1,742 @@
+{
+ "current_accept": 0.95,
+ "headline": {
+  "familiar_accuracy": 0.9747037374658158,
+  "familiar_answered_accuracy": 0.9858002406738868,
+  "farm_accuracy": 0.44549706199784145,
+  "farm_crop_accuracy": 0.6699844106007915,
+  "farm_errors_withheld": 0.9887543252595156,
+  "ece_lab": 0.005209302531390603,
+  "ece_farm": 0.4115649337554982,
+  "ece_farm_recal": 0.0778736043284197,
+  "error_auroc_lab": 0.9605642584365989,
+  "error_auroc_farm": 0.7334253785038677,
+  "unseen_auroc": 0.9031212017623822,
+  "non_plant_withheld": 1.0,
+  "unseen_withheld": 0.4658333333333333,
+  "familiar_withheld": 0.05309936189608022,
+  "n_train": 10533,
+  "n_test": 4388,
+  "n_farm": 8339
+ },
+ "tradeoff": [
+  {
+   "accept": 0.5,
+   "familiar_withheld": 0.5086599817684594,
+   "familiar_acc_answered": 1.0,
+   "unseen_disease_withheld": 0.99,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.51,
+   "familiar_withheld": 0.4981768459434822,
+   "familiar_acc_answered": 1.0,
+   "unseen_disease_withheld": 0.9891666666666666,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.52,
+   "familiar_withheld": 0.48564266180492255,
+   "familiar_acc_answered": 1.0,
+   "unseen_disease_withheld": 0.9875,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.53,
+   "familiar_withheld": 0.4762989972652689,
+   "familiar_acc_answered": 1.0,
+   "unseen_disease_withheld": 0.9875,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.54,
+   "familiar_withheld": 0.463081130355515,
+   "familiar_acc_answered": 1.0,
+   "unseen_disease_withheld": 0.985,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.55,
+   "familiar_withheld": 0.45282588878760255,
+   "familiar_acc_answered": 1.0,
+   "unseen_disease_withheld": 0.9841666666666666,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.56,
+   "familiar_withheld": 0.44006381039197817,
+   "familiar_acc_answered": 1.0,
+   "unseen_disease_withheld": 0.9833333333333333,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.57,
+   "familiar_withheld": 0.4325432999088423,
+   "familiar_acc_answered": 0.9995983935742971,
+   "unseen_disease_withheld": 0.9825,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.58,
+   "familiar_withheld": 0.4238833181403828,
+   "familiar_acc_answered": 0.9996044303797469,
+   "unseen_disease_withheld": 0.9816666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.59,
+   "familiar_withheld": 0.414767547857794,
+   "familiar_acc_answered": 0.9996105919003115,
+   "unseen_disease_withheld": 0.9783333333333334,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.6,
+   "familiar_withheld": 0.40246125797629895,
+   "familiar_acc_answered": 0.9996186117467581,
+   "unseen_disease_withheld": 0.9775,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.61,
+   "familiar_withheld": 0.39402917046490427,
+   "familiar_acc_answered": 0.9996239187664535,
+   "unseen_disease_withheld": 0.9758333333333333,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.62,
+   "familiar_withheld": 0.3878760255241568,
+   "familiar_acc_answered": 0.9996276991809382,
+   "unseen_disease_withheld": 0.975,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.63,
+   "familiar_withheld": 0.37853236098450316,
+   "familiar_acc_answered": 0.9996332966629996,
+   "unseen_disease_withheld": 0.9733333333333334,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.64,
+   "familiar_withheld": 0.37169553327256155,
+   "familiar_acc_answered": 0.9996372869060574,
+   "unseen_disease_withheld": 0.9716666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.65,
+   "familiar_withheld": 0.3596171376481313,
+   "familiar_acc_answered": 0.999644128113879,
+   "unseen_disease_withheld": 0.9666666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.66,
+   "familiar_withheld": 0.3505013673655424,
+   "familiar_acc_answered": 0.9996491228070176,
+   "unseen_disease_withheld": 0.9641666666666666,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.67,
+   "familiar_withheld": 0.3422971741112124,
+   "familiar_acc_answered": 0.9996534996534997,
+   "unseen_disease_withheld": 0.9583333333333334,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.68,
+   "familiar_withheld": 0.33682771194165906,
+   "familiar_acc_answered": 0.9996563573883162,
+   "unseen_disease_withheld": 0.9583333333333334,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.69,
+   "familiar_withheld": 0.3242935278030994,
+   "familiar_acc_answered": 0.9996627318718381,
+   "unseen_disease_withheld": 0.9533333333333334,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.7,
+   "familiar_withheld": 0.31267092069279856,
+   "familiar_acc_answered": 0.9996684350132626,
+   "unseen_disease_withheld": 0.9466666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.71,
+   "familiar_withheld": 0.30195989061075657,
+   "familiar_acc_answered": 0.999347045380346,
+   "unseen_disease_withheld": 0.9416666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.72,
+   "familiar_withheld": 0.2894257064721969,
+   "familiar_acc_answered": 0.99903784477229,
+   "unseen_disease_withheld": 0.935,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.73,
+   "familiar_withheld": 0.2805378304466728,
+   "familiar_acc_answered": 0.9990497307570478,
+   "unseen_disease_withheld": 0.9316666666666666,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.74,
+   "familiar_withheld": 0.27484047402005474,
+   "familiar_acc_answered": 0.9990571967316153,
+   "unseen_disease_withheld": 0.9275,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.75,
+   "familiar_withheld": 0.2654968094804011,
+   "familiar_acc_answered": 0.99906919019547,
+   "unseen_disease_withheld": 0.92,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0001199184554502938,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.76,
+   "familiar_withheld": 0.25501367365542393,
+   "familiar_acc_answered": 0.9987763842153564,
+   "unseen_disease_withheld": 0.9075,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0002398369109005876,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.77,
+   "familiar_withheld": 0.24247948951686416,
+   "familiar_acc_answered": 0.9981949458483754,
+   "unseen_disease_withheld": 0.8975,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0002398369109005876,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.78,
+   "familiar_withheld": 0.2301731996353692,
+   "familiar_acc_answered": 0.9976317347542925,
+   "unseen_disease_withheld": 0.8875,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0003597553663508814,
+   "farm_acc_answered": 1.0
+  },
+  {
+   "accept": 0.79,
+   "familiar_withheld": 0.21991795806745673,
+   "familiar_acc_answered": 0.997662868828513,
+   "unseen_disease_withheld": 0.8833333333333333,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0004796738218011752,
+   "farm_acc_answered": 0.75
+  },
+  {
+   "accept": 0.8,
+   "familiar_withheld": 0.2085232452142206,
+   "familiar_acc_answered": 0.9976965159804204,
+   "unseen_disease_withheld": 0.8741666666666666,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.000599592277251469,
+   "farm_acc_answered": 0.8
+  },
+  {
+   "accept": 0.81,
+   "familiar_withheld": 0.20100273473108476,
+   "familiar_acc_answered": 0.9971477467199087,
+   "unseen_disease_withheld": 0.8616666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0007195107327017628,
+   "farm_acc_answered": 0.8333333333333334
+  },
+  {
+   "accept": 0.82,
+   "familiar_withheld": 0.1882406563354604,
+   "familiar_acc_answered": 0.9966311061201573,
+   "unseen_disease_withheld": 0.8466666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0009593476436023504,
+   "farm_acc_answered": 0.875
+  },
+  {
+   "accept": 0.83,
+   "familiar_withheld": 0.1734275296262534,
+   "familiar_acc_answered": 0.9961400606561897,
+   "unseen_disease_withheld": 0.825,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.001199184554502938,
+   "farm_acc_answered": 0.9
+  },
+  {
+   "accept": 0.84,
+   "familiar_withheld": 0.16340018231540565,
+   "familiar_acc_answered": 0.9956415145736857,
+   "unseen_disease_withheld": 0.805,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0014390214654035256,
+   "farm_acc_answered": 0.8333333333333334
+  },
+  {
+   "accept": 0.85,
+   "familiar_withheld": 0.15428441203281673,
+   "familiar_acc_answered": 0.9954190245216923,
+   "unseen_disease_withheld": 0.7891666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.001798776831754407,
+   "farm_acc_answered": 0.8
+  },
+  {
+   "accept": 0.86,
+   "familiar_withheld": 0.14152233363719235,
+   "familiar_acc_answered": 0.9952216617998407,
+   "unseen_disease_withheld": 0.7525,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.00251828756445617,
+   "farm_acc_answered": 0.8095238095238095
+  },
+  {
+   "accept": 0.87,
+   "familiar_withheld": 0.13012762078395623,
+   "familiar_acc_answered": 0.9942363112391931,
+   "unseen_disease_withheld": 0.7291666666666666,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0033577167526082263,
+   "farm_acc_answered": 0.7857142857142857
+  },
+  {
+   "accept": 0.88,
+   "familiar_withheld": 0.12010027347310848,
+   "familiar_acc_answered": 0.9943019943019943,
+   "unseen_disease_withheld": 0.7041666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0038373905744094015,
+   "farm_acc_answered": 0.78125
+  },
+  {
+   "accept": 0.89,
+   "familiar_withheld": 0.10938924339106659,
+   "familiar_acc_answered": 0.9936028659160696,
+   "unseen_disease_withheld": 0.6725,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.006235759683415278,
+   "farm_acc_answered": 0.7692307692307693
+  },
+  {
+   "accept": 0.9,
+   "familiar_withheld": 0.10050136736554238,
+   "familiar_acc_answered": 0.9929060045604257,
+   "unseen_disease_withheld": 0.6441666666666667,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.008394291881520567,
+   "farm_acc_answered": 0.7714285714285715
+  },
+  {
+   "accept": 0.91,
+   "familiar_withheld": 0.09275296262534183,
+   "familiar_acc_answered": 0.9922130118060789,
+   "unseen_disease_withheld": 0.6191666666666666,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.009593476436023504,
+   "farm_acc_answered": 0.7875
+  },
+  {
+   "accept": 0.92,
+   "familiar_withheld": 0.08181403828623524,
+   "familiar_acc_answered": 0.9910647803425168,
+   "unseen_disease_withheld": 0.58,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.013310948554982611,
+   "farm_acc_answered": 0.8108108108108109
+  },
+  {
+   "accept": 0.93,
+   "familiar_withheld": 0.06973564266180488,
+   "familiar_acc_answered": 0.9884860362567369,
+   "unseen_disease_withheld": 0.5408333333333334,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.0173881760402926,
+   "farm_acc_answered": 0.7931034482758621
+  },
+  {
+   "accept": 0.94,
+   "familiar_withheld": 0.06016408386508665,
+   "familiar_acc_answered": 0.986905916585839,
+   "unseen_disease_withheld": 0.5,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.021585321981052882,
+   "farm_acc_answered": 0.7666666666666667
+  },
+  {
+   "accept": 0.95,
+   "familiar_withheld": 0.05309936189608022,
+   "familiar_acc_answered": 0.9858002406738868,
+   "unseen_disease_withheld": 0.4658333333333333,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.024943038733661112,
+   "farm_acc_answered": 0.75
+  },
+  {
+   "accept": 0.96,
+   "familiar_withheld": 0.04489516864175025,
+   "familiar_acc_answered": 0.9840133619661179,
+   "unseen_disease_withheld": 0.4033333333333333,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.03129871687252668,
+   "farm_acc_answered": 0.7432950191570882
+  },
+  {
+   "accept": 0.97,
+   "familiar_withheld": 0.037146763901549695,
+   "familiar_acc_answered": 0.9829585798816568,
+   "unseen_disease_withheld": 0.365,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.04628852380381341,
+   "farm_acc_answered": 0.6813471502590673
+  },
+  {
+   "accept": 0.98,
+   "familiar_withheld": 0.02689152233363723,
+   "familiar_acc_answered": 0.9819672131147541,
+   "unseen_disease_withheld": 0.32,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.06895311188391894,
+   "farm_acc_answered": 0.6295652173913043
+  },
+  {
+   "accept": 0.99,
+   "familiar_withheld": 0.012306289881494958,
+   "familiar_acc_answered": 0.9785417628057222,
+   "unseen_disease_withheld": 0.2375,
+   "non_plant_withheld": 1.0,
+   "farm_answered": 0.1411440220649958,
+   "farm_acc_answered": 0.6032285471537808
+  }
+ ],
+ "reliability": {
+  "lab": [
+   {
+    "lo": 0.0,
+    "hi": 0.1,
+    "n": 0,
+    "conf": null,
+    "acc": null
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "n": 0,
+    "conf": null,
+    "acc": null
+   },
+   {
+    "lo": 0.2,
+    "hi": 0.30000000000000004,
+    "n": 0,
+    "conf": null,
+    "acc": null
+   },
+   {
+    "lo": 0.30000000000000004,
+    "hi": 0.4,
+    "n": 3,
+    "conf": 0.39461109042167664,
+    "acc": 0.3333333333333333
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.5,
+    "n": 20,
+    "conf": 0.4646584093570709,
+    "acc": 0.5
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.6000000000000001,
+    "n": 48,
+    "conf": 0.5457329154014587,
+    "acc": 0.6666666666666666
+   },
+   {
+    "lo": 0.6000000000000001,
+    "hi": 0.7000000000000001,
+    "n": 39,
+    "conf": 0.6541652679443359,
+    "acc": 0.6666666666666666
+   },
+   {
+    "lo": 0.7000000000000001,
+    "hi": 0.8,
+    "n": 70,
+    "conf": 0.7600539922714233,
+    "acc": 0.7428571428571429
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "n": 134,
+    "conf": 0.8550586700439453,
+    "acc": 0.8208955223880597
+   },
+   {
+    "lo": 0.9,
+    "hi": 1.0,
+    "n": 4074,
+    "conf": 0.9947655200958252,
+    "acc": 0.993127147766323
+   }
+  ],
+  "farm": [
+   {
+    "lo": 0.0,
+    "hi": 0.1,
+    "n": 0,
+    "conf": null,
+    "acc": null
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "n": 0,
+    "conf": null,
+    "acc": null
+   },
+   {
+    "lo": 0.2,
+    "hi": 0.30000000000000004,
+    "n": 14,
+    "conf": 0.2719261646270752,
+    "acc": 0.07142857142857142
+   },
+   {
+    "lo": 0.30000000000000004,
+    "hi": 0.4,
+    "n": 123,
+    "conf": 0.3640105128288269,
+    "acc": 0.13821138211382114
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.5,
+    "n": 344,
+    "conf": 0.45591166615486145,
+    "acc": 0.15406976744186046
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.6000000000000001,
+    "n": 610,
+    "conf": 0.5479491949081421,
+    "acc": 0.26229508196721313
+   },
+   {
+    "lo": 0.6000000000000001,
+    "hi": 0.7000000000000001,
+    "n": 673,
+    "conf": 0.6497038006782532,
+    "acc": 0.2526002971768202
+   },
+   {
+    "lo": 0.7000000000000001,
+    "hi": 0.8,
+    "n": 706,
+    "conf": 0.7516565322875977,
+    "acc": 0.29320113314447593
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "n": 939,
+    "conf": 0.8513852953910828,
+    "acc": 0.32161874334398294
+   },
+   {
+    "lo": 0.9,
+    "hi": 1.0,
+    "n": 4930,
+    "conf": 0.9817457795143127,
+    "acc": 0.5689655172413793
+   }
+  ]
+ },
+ "per_class_farm": {
+  "Apple \u2013 Apple scab": 0.37423312883435583,
+  "Apple \u2013 Cedar apple rust": 0.384180790960452,
+  "Apple \u2013 healthy": 0.2834008097165992,
+  "Blueberry \u2013 healthy": 0.44976076555023925,
+  "Cherry \u2013 healthy": 0.09166666666666666,
+  "Corn \u2013 Cercospora leaf spot": 0.8481012658227848,
+  "Corn \u2013 Common rust": 0.09448818897637795,
+  "Corn \u2013 Northern Leaf Blight": 0.4098360655737705,
+  "Grape \u2013 Black rot": 0.6953125,
+  "Grape \u2013 healthy": 0.42727272727272725,
+  "Peach \u2013 healthy": 0.15761821366024517,
+  "Pepper \u2013 Bacterial spot": 0.5809128630705395,
+  "Pepper \u2013 healthy": 0.6,
+  "Potato \u2013 Early blight": 0.23492063492063492,
+  "Potato \u2013 Late blight": 0.38524590163934425,
+  "Potato \u2013 healthy": 0.6363636363636364,
+  "Raspberry \u2013 healthy": 0.8933092224231465,
+  "Soybean \u2013 healthy": 0.4230769230769231,
+  "Squash \u2013 Powdery mildew": 0.8661417322834646,
+  "Strawberry \u2013 healthy": 0.5975609756097561,
+  "Tomato \u2013 Bacterial spot": 0.15953307392996108,
+  "Tomato \u2013 Early blight": 0.32338308457711445,
+  "Tomato \u2013 Late blight": 0.6454545454545455,
+  "Tomato \u2013 Leaf Mold": 0.13178294573643412,
+  "Tomato \u2013 Septoria leaf spot": 0.37889688249400477,
+  "Tomato \u2013 Spider mites": 0.0,
+  "Tomato \u2013 Yellow Leaf Curl Virus": 0.840867992766727,
+  "Tomato \u2013 Mosaic virus": 0.014492753623188406,
+  "Tomato \u2013 healthy": 0.21842105263157896
+ },
+ "per_unseen_withheld": {
+  "Background without leaves": 1.0,
+  "Cherry \u2013 Powdery mildew": 0.43,
+  "Corn \u2013 healthy": 0.99,
+  "Grape \u2013 Leaf blight": 0.24,
+  "Orange \u2013 Citrus greening": 0.4,
+  "Peach \u2013 Bacterial spot": 0.325,
+  "Tomato \u2013 Target Spot": 0.41,
+  "imagenette": 1.0
+ },
+ "ablation": [
+  {
+   "name": "Clean lab photos only",
+   "familiar": 0.9815405651777576,
+   "farm": 0.3888955510253028
+  },
+  {
+   "name": "+ field-style augmentation",
+   "familiar": 0.9767547857793983,
+   "farm": 0.4096414438182036
+  },
+  {
+   "name": "+ background swap (final)",
+   "familiar": 0.9747037374658158,
+   "farm": 0.44549706199784145
+  }
+ ],
+ "adaptation": {
+  "zero shot": 0.3967136150234742,
+  "recalibrated T on field": 0.3967136150234742,
+  "head with 5 shots per class": 0.45539906103286387,
+  "head with 20 shots per class": 0.539906103286385,
+  "head with all field labels": 0.6220657276995305
+ },
+ "crops": {
+  "Apple": [
+   "Apple scab",
+   "Cedar apple rust",
+   "healthy"
+  ],
+  "Blueberry": [
+   "healthy"
+  ],
+  "Cherry": [
+   "healthy"
+  ],
+  "Corn": [
+   "Cercospora leaf spot",
+   "Common rust",
+   "Northern Leaf Blight"
+  ],
+  "Grape": [
+   "Black rot",
+   "healthy"
+  ],
+  "Peach": [
+   "healthy"
+  ],
+  "Pepper": [
+   "Bacterial spot",
+   "healthy"
+  ],
+  "Potato": [
+   "Early blight",
+   "Late blight",
+   "healthy"
+  ],
+  "Raspberry": [
+   "healthy"
+  ],
+  "Soybean": [
+   "healthy"
+  ],
+  "Squash": [
+   "Powdery mildew"
+  ],
+  "Strawberry": [
+   "healthy"
+  ],
+  "Tomato": [
+   "Bacterial spot",
+   "Early blight",
+   "Late blight",
+   "Leaf Mold",
+   "Septoria leaf spot",
+   "Spider mites",
+   "Yellow Leaf Curl Virus",
+   "Mosaic virus",
+   "healthy"
+  ]
+ }
+}
